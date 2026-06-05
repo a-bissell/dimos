@@ -1,35 +1,72 @@
+# Non-ROS Point-LIO config (Mid-360). Parsed by parameters.cpp via yaml-cpp.
 common:
-    lid_topic:  "/livox/lidar"
-    imu_topic:  "/livox/imu"
-    time_sync_en: false         # ONLY turn on when external time synchronization is really not possible
-    time_offset_lidar_to_imu: 0.0 # Time offset between lidar and IMU calibrated by other algorithms, e.g. LI-Init (can be found in README).
-                                  # This param will take effect no matter what time_sync_en is. So if the time offset is not known exactly, please set as 0.0
+    lid_topic: "/livox/lidar"
+    imu_topic: "/livox/imu"
+    con_frame: false
+    con_frame_num: 1
+    cut_frame: false
+    cut_frame_time_interval: 0.1
+    time_lag_imu_to_lidar: 0.0
 
 preprocess:
-    lidar_type: 1                # 1 for Livox serials LiDAR, 2 for Velodyne LiDAR, 3 for ouster LiDAR,
+    lidar_type: 1            # 1 = Livox CustomMsg
     scan_line: 4
+    scan_rate: 10
+    timestamp_unit: 3        # 3 = nanosecond
     blind: 0.5
+    point_filter_num: 3
 
 mapping:
-    acc_cov: 0.1
-    gyr_cov: 0.1
-    b_acc_cov: 0.0001
+    use_imu_as_input: false  # false = IMU-as-output model (Point-LIO's robust path)
+    prop_at_freq_of_imu: true
+    check_satu: true
+    init_map_size: 10
+    space_down_sample: true
+    satu_acc: 5.5            # g (acc_norm=1.0). Just below the ruwik2 6.9g spikes.
+    satu_gyro: 35.0
+    acc_norm: 1.0           # IMU accel in g
+    plane_thr: 0.1
+    filter_size_surf: 0.5
+    filter_size_map: 0.5
+    cube_side_length: 1000.0
+    det_range: 100.0
+    fov_degree: 360.0
+    imu_en: true
+    start_in_aggressive_motion: false
+    extrinsic_est_en: false
+    imu_time_inte: 0.005
+    lidar_meas_cov: 0.01
+    acc_cov_input: 0.1
+    vel_cov: 20.0
+    gyr_cov_input: 0.01
+    gyr_cov_output: 1000.0
+    acc_cov_output: 500.0
     b_gyr_cov: 0.0001
-    fov_degree:    360
-    det_range:     100.0
-    extrinsic_est_en:  false      # true: enable the online estimation of IMU-LiDAR extrinsic
-    extrinsic_T: [ -0.011, -0.02329, 0.04412 ]
-    extrinsic_R: [ 1, 0, 0,
-                   0, 1, 0,
-                   0, 0, 1]
+    b_acc_cov: 0.0001
+    imu_meas_acc_cov: 0.01
+    imu_meas_omg_cov: 0.01
+    match_s: 81.0
+    gravity_align: true
+    gravity: [0.0, 0.0, -9.810]
+    gravity_init: [0.0, 0.0, -9.810]
+    extrinsic_T: [-0.011, -0.02329, 0.04412]
+    extrinsic_R: [1.0, 0.0, 0.0,
+                  0.0, 1.0, 0.0,
+                  0.0, 0.0, 1.0]
+
+odometry:
+    publish_odometry_without_downsample: false
+    odom_only: false
+    odom_header_frame_id: "camera_init"
+    odom_child_frame_id: "aft_mapped"
 
 publish:
-    path_en:  false
-    scan_publish_en:  true       # false: close all the point cloud output
-    dense_publish_en: true       # false: low down the points number in a global-frame point clouds scan.
-    scan_bodyframe_pub_en: true  # true: output the point cloud scans in IMU-body-frame
+    path_en: false
+    scan_publish_en: false
+    scan_bodyframe_pub_en: false
+
+runtime_pos_log_enable: false
 
 pcd_save:
-    pcd_save_en: true
-    interval: -1                 # how many LiDAR frames saved in each pcd file;
-                                 # -1 : all frames will be saved in ONE pcd file, may lead to memory crash when having too much frames.
+    pcd_save_en: false
+    interval: -1
